@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Submission - Resume Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="header">
+        <h1>Resume Submission</h1>
+        <p>Please fill out the form below to submit your application</p>
+    </div>
+
+    <form id="resumeForm" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="name">Full Name <span class="required">*</span></label>
+            <input type="text" id="name" name="name" required placeholder="Enter your full name">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address <span class="required">*</span></label>
+            <input type="email" id="email" name="email" required placeholder="Enter your email address">
+        </div>
+
+        <div class="form-group">
+            <label for="contact">Contact Number <span class="required">*</span></label>
+            <input type="tel" id="contact" name="contact" required placeholder="Enter your contact number">
+        </div>
+
+        <div class="form-group">
+            <label for="resume">Resume <span class="required">*</span></label>
+            <div class="file-upload">
+                <div class="file-input" onclick="document.getElementById('resume').click()">
+                    📄 Click to upload your resume (PDF, DOC, DOCX)
+                </div>
+                <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" required>
+                <div class="file-name" id="fileName"></div>
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+            Submit Application
+        </button>
+    </form>
+
+    <div class="loading" id="loading">
+        <p>Submitting your application...</p>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <div class="cors-info" id="corsInfo" style="display: none;">
+        <h4>CORS Error Solutions:</h4>
+        <ol>
+            <li><strong>N8N Webhook Settings:</strong> In your N8N workflow, go to webhook settings and enable CORS by adding these headers:
+                <br>• Access-Control-Allow-Origin: *
+                <br>• Access-Control-Allow-Methods: POST, OPTIONS
+                <br>• Access-Control-Allow-Headers: Content-Type
+            </li>
+            <li><strong>Alternative:</strong> Use a CORS proxy service like <code>https://cors-anywhere.herokuapp.com/</code></li>
+            <li><strong>Best Solution:</strong> Host this form on the same domain as your N8N instance or use a backend server</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/form.js') }}"></script>
+{% endblock %}

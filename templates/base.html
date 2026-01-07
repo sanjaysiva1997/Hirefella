@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Resume Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>ATS System</h2>
+            {% if current_user.is_authenticated %}
+            <div class="user-info">
+                {% if current_user.picture %}
+                <img src="{{ current_user.picture }}" alt="Profile" class="user-avatar">
+                {% else %}
+                <div class="user-avatar-placeholder">{{ current_user.name[0].upper() }}</div>
+                {% endif %}
+                <div class="user-details">
+                    <div class="user-name">{{ current_user.name }}</div>
+                    <div class="user-email">{{ current_user.email }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                    <i>💼</i>Job Listings
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('view_applications') }}" class="nav-link {% if request.endpoint == 'view_applications' %}active{% endif %}">
+                    <i>📋</i>Applications
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('analysis') }}" class="nav-link {% if request.endpoint == 'analysis' %}active{% endif %}">
+                    <i>📊</i>Analysis Results
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{{ url_for('settings') }}" class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}">
+                    <i>⚙️</i>Settings
+                </a>
+            </li>
+            {% if current_user.is_authenticated %}
+            <li class="nav-item" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 10px;">
+                <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                    <i>🚪</i>Logout
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

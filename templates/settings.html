@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Profile Settings - ATS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>Profile Settings</h1>
+    <p>Manage your personal information and resume</p>
+</div>
+
+<div class="settings-container">
+    <form id="profileForm" enctype="multipart/form-data">
+        <!-- Personal Information Card -->
+        <div class="card">
+            <div class="card-title">
+                👤 Personal Information
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Full Name <span class="required">*</span></label>
+                    <input type="text" id="name" name="name" value="{{ user.get('name', '') }}" required placeholder="Your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" value="{{ user.get('email', '') }}" readonly>
+                    <small>Managed by Google OAuth</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact">Contact Number <span class="required">*</span></label>
+                    <input type="tel" id="contact" name="contact" value="{{ user.get('contact', '') }}" required placeholder="Your phone number">
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <input type="text" id="address" name="address" value="{{ user.get('address', '') }}" placeholder="Your address">
+                </div>
+            </div>
+        </div>
+
+        <!-- Resume Management Card -->
+        <div class="card">
+            <div class="card-title">
+                📄 Resume Management
+            </div>
+
+            <div class="resume-section">
+                <div class="file-upload-box" onclick="document.getElementById('resume').click()">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-title">Upload New Resume</div>
+                    <div class="upload-desc">Click to select file or drag and drop</div>
+                    <div class="upload-format">PDF, DOC, DOCX • Max 10MB</div>
+                    <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx">
+                    <div class="file-name" id="fileName"></div>
+                </div>
+
+                {% if user.get('latest_resume_url') %}
+                <div class="current-resume-box">
+                    <div class="resume-status-header">✓ Current Resume</div>
+                    <div class="resume-file-name">{{ user.get('latest_resume_url', '').split('/')[-1] }}</div>
+                </div>
+                {% else %}
+                <div class="no-resume-box">
+                    <div class="no-resume-text">No resume uploaded yet</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Save Changes</button>
+            <a href="{{ url_for('index') }}" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+
+    <div class="loading" id="loading" style="display: none;">
+        <p>Updating your profile...</p>
+    </div>
+
+    <div class="message" id="message"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

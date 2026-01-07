@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - Resume Management System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analysis.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>Resume Analysis Results</h1>
+    <p>Detailed analysis and fit score for submitted resumes</p>
+</div>
+
+<div class="analysis-container" id="analysisContainer">
+    <!-- Content will be populated by JavaScript -->
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}

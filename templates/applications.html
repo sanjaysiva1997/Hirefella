@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Applications - ATS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/applications.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>My Applications</h1>
+    <p>Track and review your job applications</p>
+</div>
+
+<div class="stats-section">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_applications }}</div>
+        <div class="stat-label">Total Applications</div>
+    </div>
+    {% for status, count in status_count.items() %}
+    <div class="stat-card">
+        <div class="stat-number">{{ count }}</div>
+        <div class="stat-label">{{ status }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="applications-container">
+    <div class="applications-list-section">
+        <div class="list-header">
+            <h2>Applications</h2>
+            <input type="text" id="searchInput" class="search-box" placeholder="Search by candidate name, email, or job...">
+        </div>
+        
+        <div class="applications-list" id="applicationsList">
+            {% if applications %}
+                {% for app in applications %}
+                <div class="application-item" data-app-id="{{ app.id }}">
+                    <div class="app-header">
+                        <div class="app-title">
+                            <h3>{{ app.applicant_name }}</h3>
+                            <span class="job-title">{{ app.jobs.title if app.jobs else 'N/A' }}</span>
+                        </div>
+                        <span class="app-status">{{ app.application_status }}</span>
+                    </div>
+                    
+                    <div class="app-details">
+                        <div class="detail-item">
+                            <span class="label">Email:</span>
+                            <span class="value">{{ app.applicant_email }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Contact:</span>
+                            <span class="value">{{ app.applicant_contact }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Company:</span>
+                            <span class="value">{{ app.jobs.company if app.jobs else 'N/A' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Applied:</span>
+                            <span class="value">{{ app.created_at[:10] if app.created_at else 'N/A' }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="no-data">
+                <div class="no-data-icon">📋</div>
+                <p>No applications found</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="details-section" id="detailsSection" style="display: none;">
+        <div class="details-header">
+            <button class="btn-back" id="backBtn">← Back</button>
+            <h2 id="candidateName"></h2>
+        </div>
+
+        <div class="details-container">
+            <!-- Candidate Info Card -->
+            <div class="card">
+                <div class="card-title">👤 Application Details</div>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Applied As</div>
+                        <div class="info-value" id="detailName"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Email</div>
+                        <div class="info-value" id="detailEmail"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Contact</div>
+                        <div class="info-value" id="detailContact"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Status</div>
+                        <div class="info-value" id="detailStatus"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Job Info Card -->
+            <div class="card">
+                <div class="card-title">💼 Job Position</div>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Title</div>
+                        <div class="info-value" id="detailJobTitle"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Company</div>
+                        <div class="info-value" id="detailJobCompany"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Location</div>
+                        <div class="info-value" id="detailJobLocation"></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Job Type</div>
+                        <div class="info-value" id="detailJobType"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Score Card -->
+            <div class="card">
+                <div class="card-title">📊 Analysis & Score</div>
+                
+                <div id="analysisLoading" class="loading-state">
+                    <p>Loading analysis...</p>
+                </div>
+
+                <div id="analysisContent" style="display: none;">
+                    <div class="fit-score-container">
+                        <div class="overall-score" id="overallScore">—</div>
+                        <div class="score-label">Overall Fit Score</div>
+                    </div>
+
+                    <div class="score-breakdown">
+                        <div class="score-item">
+                            <div class="score-item-value" id="scoreExperience">—</div>
+                            <div class="score-item-label">Experience</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-item-value" id="scoreTechnical">—</div>
+                            <div class="score-item-label">Technical Skills</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-item-value" id="scoreAchievements">—</div>
+                            <div class="score-item-label">Achievements</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-item-value" id="scoreEducation">—</div>
+                            <div class="score-item-label">Education</div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h3>Summary</h3>
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <h4>Experience</h4>
+                                <p id="summaryExperience">—</p>
+                            </div>
+                            <div class="summary-item">
+                                <h4>Current Role</h4>
+                                <p id="summaryCurrent">—</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h3>Technical Skills</h3>
+                        <div class="skills-list" id="skillsList"></div>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h3>Reasoning</h3>
+                        <ul class="reasoning-list" id="reasoningList"></ul>
+                    </div>
+
+                    <div class="resume-section">
+                        <a href="#" id="resumeLink" class="btn-download" target="_blank">📄 Download Resume</a>
+                    </div>
+                </div>
+
+                <div id="analysisError" style="display: none;">
+                    <div class="error-message">Analysis not available for this application</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/applications.js') }}"></script>
+{% endblock %}
